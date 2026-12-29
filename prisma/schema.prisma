@@ -1,0 +1,96 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkoutCategory {
+  ARMS
+  CHEST
+  LEGS
+  CARDIO
+  CORE
+}
+
+enum SkincareItem {
+  SUNSCREEN
+  MOISTURIZER
+  CLEANSER
+  BODY_WASH
+  SERUM
+  BODY_LOTION
+  LIP_BALM
+}
+
+model User {
+  id         String      @id @default(cuid())
+  name       String
+  timezone   String
+  challenges Challenge[]
+}
+
+model Challenge {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug      String
+  title     String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+
+  logs        DailyLog[]
+  workoutPlan WorkoutPlanDay[]
+  prizes      Prize[]
+
+  @@unique([userId, slug])
+}
+
+model DailyLog {
+  id          String    @id @default(cuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  date        DateTime  @db.Date
+
+  steps             Int?
+  workoutCategories WorkoutCategory[]
+  workoutMinutes    Int?
+  amlaJuice         Boolean           @default(false)
+  oatsAndEggs       Boolean           @default(false)
+  proteinGrams      Int?
+  fiberTargetMet    Boolean           @default(false)
+  probiotic         Boolean           @default(false)
+  skincareItems     SkincareItem[]
+  faceMask          Boolean           @default(false)
+  hairWash          Boolean           @default(false)
+  hairMask          Boolean           @default(false)
+  hairCombed        Boolean           @default(false)
+  hairOil           Boolean           @default(false)
+  hairSerum         Boolean           @default(false)
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([challengeId, date])
+}
+
+model WorkoutPlanDay {
+  challengeId String
+  challenge   Challenge         @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  weekday     Int
+  categories  WorkoutCategory[]
+
+  @@id([challengeId, weekday])
+}
+
+model Prize {
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  key         String
+  title       String
+  claimedAt   DateTime?
+
+  @@id([challengeId, key])
+}
