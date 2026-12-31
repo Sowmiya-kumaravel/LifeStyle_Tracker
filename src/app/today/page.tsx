@@ -56,7 +56,7 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
   const categories = weekday === 0 ? [] : plan?.categories ?? [];
   const extraCategories = entry?.workoutCategories.filter((category) => !categories.includes(category)) ?? [];
   const washDay = weekday === 2 || weekday === 6;
-  const workoutTitle = weekday === 0 ? "Rest day" :
+  const workoutTitle = !categories.length ? "Rest day" :
     categories.map((category, index) => index === 0 && category === "LEGS" ? "Leg day" : workoutLabels[category]).join(" + ");
 
   const intro = (
@@ -104,7 +104,7 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
                   </div>
                   <p className="detail">Two checked blocks and 30&ndash;60 minutes count toward the staircase.</p>
                 </>
-              ) : <p className="detail">{weekday === 0 ? "Sunday is a rest day. No workout is scheduled; you can still log your steps." : "No workout is scheduled."}</p>}
+              ) : <p className="detail">No workout is scheduled; you can still log your steps.</p>}
               {extraCategories.length > 0 && (
                 <details className="routine-extra">
                   <summary>Other previously logged workout categories</summary>

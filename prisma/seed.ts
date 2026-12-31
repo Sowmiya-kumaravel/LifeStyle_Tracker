@@ -26,14 +26,14 @@ try {
   });
 
   await db.$transaction([
-    db.workoutPlanDay.createMany({
-      data: workoutPlan.map(({ weekday, categories }) => ({
-        challengeId: challenge.id,
-        weekday,
-        categories: [...categories],
-      })),
-      skipDuplicates: true,
+    db.workoutPlanDay.deleteMany({
+      where: { challengeId: challenge.id, weekday: { notIn: workoutPlan.map(({ weekday }) => weekday) } },
     }),
+    ...workoutPlan.map(({ weekday, categories }) => db.workoutPlanDay.upsert({
+      where: { challengeId_weekday: { challengeId: challenge.id, weekday } },
+      update: { categories: [...categories] },
+      create: { challengeId: challenge.id, weekday, categories: [...categories] },
+    })),
     db.prize.createMany({
       data: prizeDefinitions.map((prize) => ({ ...prize, challengeId: challenge.id })),
       skipDuplicates: true,

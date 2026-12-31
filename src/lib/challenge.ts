@@ -27,10 +27,9 @@ export const skincareLabels = {
 export const workoutPlan = [
   { weekday: 1, categories: ["LEGS", "CORE"] },
   { weekday: 2, categories: ["ARMS", "CARDIO"] },
-  { weekday: 3, categories: ["CHEST", "CORE"] },
-  { weekday: 4, categories: ["LEGS", "CARDIO"] },
-  { weekday: 5, categories: ["ARMS", "CORE"] },
-  { weekday: 6, categories: ["CARDIO", "CORE"] },
+  { weekday: 3, categories: ["CORE", "CHEST"] },
+  { weekday: 4, categories: ["CARDIO", "LEGS"] },
+  { weekday: 5, categories: ["CHEST", "ARMS"] },
 ] as const;
 
 export const workoutGuides = {
